@@ -1,0 +1,53 @@
+// RUNTIME-THEMABLE (fleet contract): each colour token compiles to a
+// var(--hug-*, <shipped hex>) reference, so /snap-theme.css (SNAP_THEME_CSS)
+// repaints EVERY use site at runtime — not just the handful styles.scss maps.
+// The shipped hex stays as the fallback: an unthemed mesh renders byte-identical.
+$black:    var(--hug-black, #0a0a0a);
+$charcoal: var(--hug-charcoal, #111111);
+$surface:  var(--hug-surface, #1c1c1c);
+$mid:      var(--hug-mid, #3a3a3a);
+$muted:    var(--hug-muted, #777777);
+$light:    var(--hug-light, #bbbbbb);
+$offwhite: var(--hug-offwhite, #e8e8e8);
+
+// The accent family maps onto the two-token accent contract. bright/dim
+// collapse toward accent/accent-soft when themed (no --hug-accent-bright/-dim
+// exists); unthemed they keep their distinct shipped hexes via the fallbacks.
+$neon:        var(--hug-accent, #ffd700);
+$neon-bright: var(--hug-accent, #ffe566);
+$neon-dim:    var(--hug-accent-soft, #cc9900);
+
+$pastel-rose:     #ffc8dd;
+$pastel-lavender: #d0b4f5;
+$pastel-sky:      #bde0fe;
+$pastel-mint:     #caffbf;
+$pastel-lemon:    #fdffb6;
+$pastel-peach:    #ffd6a5;
+
+$font-sans:  Arial, Helvetica, sans-serif;
+$font-mono:  ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+$font-fancy: $font-sans;
+
+$radius-sm:   0.5rem;
+$radius-md:   0.75rem;
+$radius-lg:   1.5rem;
+$radius-card: $radius-md;
+$radius-page: $radius-lg;
+
+$opacity-ghost:  0.05;
+$opacity-border: 0.18;
+$opacity-muted:  0.35;
+
+$z-background:  0;
+$z-content:     1;
+$z-nav:         5;
+$z-overlay:   200;
+$z-top:      9999;
+
+$transition-base: 0.2s ease;
+
+$bp-sm:  576px;
+$bp-md:  768px;
+$bp-lg:  992px;
+$bp-xl:  1200px;
+$bp-xxl: 1400px;

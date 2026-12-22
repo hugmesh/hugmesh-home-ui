@@ -1,0 +1,36 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { HomeMe, HomeService } from './home.service';
+
+/** "building/room" to a readable label: "main-house / kitchen". */
+export function roomLabel(room: string): string {
+  return room.split('/').map((p) => p.replace(/-/g, ' ')).join(' / ');
+}
+
+/** The first page of the building app: which buildings and rooms the person may use.
+ *  The BFF decides this from their Casdoor groups on every request; this page only shows it. */
+@Component({
+  selector: 'hug-home-rooms',
+  standalone: true,
+  templateUrl: './home-rooms.component.html',
+  styleUrl: './home-rooms.component.scss',
+})
+export class HomeRoomsComponent implements OnInit {
+  private readonly home = inject(HomeService);
+
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+  readonly me = signal<HomeMe | null>(null);
+  readonly label = roomLabel;
+
+  ngOnInit(): void {
+    this.home.me().subscribe({
+      next: (me) => { this.me.set(me); this.loading.set(false); },
+      error: (e: { status?: number }) => {
+        this.error.set(e?.status === 403
+          ? 'Your account does not have access to the building app.'
+          : 'The building service could not be reached. Try again in a moment.');
+        this.loading.set(false);
+      },
+    });
+  }
+}

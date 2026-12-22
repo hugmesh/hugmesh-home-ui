@@ -1,0 +1,34 @@
+<section class="home-rooms" aria-labelledby="home-rooms-title">
+  <h2 id="home-rooms-title">Your rooms</h2>
+
+  @if (loading()) {
+    <p role="status" data-testid="home-rooms-loading">Loading your rooms…</p>
+  } @else if (error(); as message) {
+    <p role="alert" data-testid="home-rooms-error">{{ message }}</p>
+  } @else if (me(); as m) {
+    @if (m.allRooms) {
+      <p data-testid="home-rooms-all">You can use every room in this domain.</p>
+    } @else if (m.buildings.length === 0 && m.rooms.length === 0) {
+      <p data-testid="home-rooms-none">
+        You haven't been given any rooms yet. Ask someone who manages your building to add you to a room.
+      </p>
+    } @else {
+      @if (m.buildings.length > 0) {
+        <h3>Whole buildings</h3>
+        <ul data-testid="home-rooms-buildings">
+          @for (b of m.buildings; track b) {
+            <li>{{ label(b) }}</li>
+          }
+        </ul>
+      }
+      @if (m.rooms.length > 0) {
+        <h3>Single rooms</h3>
+        <ul data-testid="home-rooms-list">
+          @for (r of m.rooms; track r) {
+            <li>{{ label(r) }}</li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>

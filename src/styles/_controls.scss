@@ -1,0 +1,121 @@
+// Shared home control styles (buttons, helper text, status colours) the
+// per-component sidecar SCSS pull in via `@use 'controls'`. Centralised so the
+// console's affordances stay visually consistent and the WCAG palette tokens
+// are read from ONE place. (src/styles is on the sass includePaths.)
+
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border-radius: var(--home-radius);
+  background: var(--home-accent);
+  // The label sits ON the accent fill, so it must track the accent, not a fixed
+  // hex: white is 1.16:1 on the nonbinary preset's #fcf434 (invisible). The
+  // literal fallback repeats here rather than resting on the alias alone —
+  // unlike `background` above, an unresolved `color` falls back to *inherit*,
+  // which is --home-text (near-white) and lands us right back in the bug.
+  color: var(--home-accent-on, #ffffff);
+  border: 1px solid var(--home-accent);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--home-accent-soft);
+    color: #0a0a12;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.home-btn--secondary {
+  background: transparent;
+  color: var(--home-text);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--home-surface);
+    color: var(--home-text);
+    border-color: var(--home-accent-soft);
+  }
+}
+
+.home-btn--danger {
+  background: transparent;
+  color: var(--home-error);
+  border-color: var(--home-error);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--home-error);
+    color: #0a0a12;
+  }
+}
+
+.home-muted {
+  color: var(--home-text-muted);
+}
+
+.home-error {
+  color: var(--home-error);
+  font-weight: 600;
+}
+
+.home-success {
+  color: var(--home-success);
+  font-weight: 600;
+}
+
+.home-warning {
+  color: var(--home-warning);
+  font-weight: 600;
+}
+
+.home-field {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+
+  > label,
+  > .home-field__label {
+    font-weight: 600;
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    background: var(--home-bg);
+    color: var(--home-text);
+    border: 1px solid var(--home-border);
+    border-radius: var(--home-radius);
+    font: inherit;
+
+    &[aria-invalid='true'] {
+      border-color: var(--home-error);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__help {
+    color: var(--home-text-muted);
+    font-size: 0.9rem;
+  }
+}
+
+.home-panel {
+  background: var(--home-surface);
+  border: 1px solid var(--home-border);
+  border-radius: var(--home-radius);
+  padding: 1.25rem 1.5rem;
+}

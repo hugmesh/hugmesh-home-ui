@@ -1,0 +1,47 @@
+# hugmesh-home-ui
+
+The Angular app for **home and building management** on a HugMesh domain. It is a native-federation remote: the host shell loads it and mounts it at `/home`, and it is served by nginx on port 8080 from this repo's image.
+
+It never talks to Home Assistant. Everything goes through the home BFF (`hugmesh-home-bff-api`), which signs the person in with the mesh's Casdoor and decides which rooms they may use. The design is in `docs/HOME-BUILDING.md` of `hugmesh-generator`.
+
+```
+browser or wall terminal -> host shell -> /home (this remote) -> /bff/home/** -> home BFF -> Home Assistant
+```
+
+## What it shows
+
+- **Your rooms** (`/home`): the buildings and rooms the signed-in person was given, read from `GET /bff/home/me`. Admins and superadmins see every room of the domain.
+- **No access** (`/home/forbidden`): a plain screen that says which role to ask for, instead of a bare error.
+
+Rooms, devices, scenes, cameras and the kiosk screen follow the plan in the design.
+
+## Roles
+
+The UI hides what a role cannot use; the BFF is what refuses it.
+
+| Role | Sees |
+|---|---|
+| `home` | the app, for the rooms they are given |
+| `home_manager` | the app, and the buildings they look after |
+| `home_camera` | camera feeds (with the room grant) |
+| `home_kiosk` | a wall terminal's own account, one room |
+| `admin`, `superadmin` | everything in their domain |
+
+## Develop
+
+```
+npm install
+npm start        # ng serve home: the dev shell, browsable on its own
+npm test         # headless Chrome (set CHROME_BIN if it is not on the path)
+npm run build    # production build; dist/home/browser/remoteEntry.json exposes ./Home
+```
+
+The remote's name (`home`) and its exposed module (`./Home`) are what the host's `loadRemoteModule()` and the federation module row depend on, so they must not change.
+
+## Configuration
+
+`globalThis.__HUG_HOME_URL__` lets the host point the app at another BFF origin; the default is the same origin, where the gateway proxies `/bff/home/**`.
+
+## Status
+
+First slice: the rooms page, the role flags and the guard. The federation module row and the gateway routes are added in `hugmesh-generator` and `hugmesh-federation-api`.
