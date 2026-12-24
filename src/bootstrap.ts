@@ -1,10 +1,10 @@
 /**
  * Angular bootstrap for the home-ui DEV SHELL. Mounts {@link AppComponent}
- * with the HOME_ROUTES under the `/home` prefix so the remote is
+ * with the HOME_ROUTES under the `/building` prefix so the remote is
  * browsable standalone via `ng serve home`.
  *
  * In production this file is NOT loaded — the hugmesh.net host
- * federates `./Home` (HOME_ROUTES) directly at the /home mount.
+ * federates `./Home` (HOME_ROUTES) directly at the /building mount.
  *
  * {@link provideHttpClient} with `withFetch()` (the fetch-backed HttpClient) is required:
  * {@link HomeService} reads /bff/home/me through HttpClient.

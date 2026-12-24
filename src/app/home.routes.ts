@@ -5,7 +5,8 @@ import { HomeAccessComponent } from './home-access.component';
 import { homeGuard, manageGuard } from './home.guard';
 
 /**
- * The exposed `./Home` module, mounted by the hugmesh.net host at /home. The host gates the
+ * The exposed `./Home` module, mounted by the hugmesh.net host at /building (/home is the
+ * shell's own public page, where refused people are sent). The host gates the
  * whole mount behind route-access (ROLE_HOME and its siblings); the child guard then repeats
  * the floor so a denial lands on the in-remote forbidden screen.
  *

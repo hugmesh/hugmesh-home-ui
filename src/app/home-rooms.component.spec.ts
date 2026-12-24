@@ -33,7 +33,7 @@ describe('HomeRoomsComponent', () => {
     const me: HomeMe = { roles: [], allRooms: false, buildings: [], rooms: [] };
     expect(q(await setup(of(me)), 'home-rooms-manage')).toBeNull();
     TestBed.resetTestingModule();
-    expect(q(await setup(of(me), true), 'home-rooms-manage')!.getAttribute('href')).toBe('/home/access');
+    expect(q(await setup(of(me), true), 'home-rooms-manage')!.getAttribute('href')).toBe('/building/access');
   });
 
   it('says so when a person can use every room', async () => {
