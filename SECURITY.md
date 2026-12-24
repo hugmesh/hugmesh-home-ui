@@ -3,9 +3,9 @@
 ## Scope
 
 This repository is the HugMesh **Home management UI**: a native-federation
-remote that the host shell mounts at `/building`, served by nginx from this repo's
+remote that the host shell mounts at `/home`, served by nginx from this repo's
 image. It holds no authority of its own. The gateway's route-access rule for
-`/building` and the `hugmesh-home-bff-api` role checks decide who may use the building app and
+`/home` and the `hugmesh-home-bff-api` role checks decide who may use the building app and
 which rooms; the role checks in this UI only hide controls a user could not
 use anyway.
 

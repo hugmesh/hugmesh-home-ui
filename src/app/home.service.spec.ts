@@ -34,20 +34,4 @@ describe('HomeService', () => {
     service.me().subscribe();
     http.expectOne('https://host.example/bff/home/me').flush({ roles: [], allRooms: true, buildings: [], rooms: [] });
   });
-
-  it('names a room or a whole building in the people calls, encoded', () => {
-    const service = setup();
-    service.people({ building: 'annex', room: null }).subscribe();
-    http.expectOne('/bff/home/manager/buildings/annex/people').flush([]);
-    service.addPerson({ building: 'main-house', room: 'kitchen' }, 'a/b c').subscribe();
-    const put = http.expectOne('/bff/home/manager/buildings/main-house/rooms/kitchen/people/a%2Fb%20c');
-    expect(put.request.method).toBe('PUT');
-    put.flush(null);
-    service.removePerson({ building: 'annex', room: null }, 'bob').subscribe();
-    const del = http.expectOne('/bff/home/manager/buildings/annex/people/bob');
-    expect(del.request.method).toBe('DELETE');
-    del.flush(null);
-    service.searchPeople('b&o').subscribe();
-    http.expectOne((r) => r.url === '/bff/home/manager/people' && r.params.get('q') === 'b&o').flush([]);
-  });
 });

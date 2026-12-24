@@ -21,42 +21,6 @@ export interface HomeMe {
   rooms: string[];
 }
 
-/** A room as the BFF reads it from Home Assistant. */
-export interface HomeRoom {
-  id: string;
-  name: string;
-  /** The room's name in an access grant, e.g. living-room. */
-  slug: string;
-  /** The building's slug, or null for a room that is in no building yet. */
-  building: string | null;
-  floor: string | null;
-}
-
-/** GET /bff/home/manager/buildings: what the signed-in person may manage. */
-export interface ManagedHome {
-  buildings: { slug: string; rooms: HomeRoom[] }[];
-  /** Rooms in no building yet, which nobody can be put into (administrators only). */
-  unplaced: HomeRoom[];
-  /** True for administrators: they may also hand out a whole building. */
-  canGrantBuilding: boolean;
-}
-
-/** Someone who may use a room. */
-export interface RoomPerson {
-  username: string;
-  displayName: string;
-  /** They hold the whole building, not only this room. */
-  wholeBuilding: boolean;
-  /** False when no role of theirs opens this app yet, so the room has no effect for them. */
-  homeRole: boolean;
-}
-
-/** One room, or a whole building when `room` is null. */
-export interface Place {
-  building: string;
-  room: string | null;
-}
-
 @Injectable({ providedIn: 'root' })
 export class HomeService {
   private readonly http = inject(HttpClient);
@@ -64,31 +28,5 @@ export class HomeService {
 
   me(): Observable<HomeMe> {
     return this.http.get<HomeMe>(`${this.base}/bff/home/me`);
-  }
-
-  managed(): Observable<ManagedHome> {
-    return this.http.get<ManagedHome>(`${this.base}/bff/home/manager/buildings`);
-  }
-
-  people(place: Place): Observable<RoomPerson[]> {
-    return this.http.get<RoomPerson[]>(this.peopleUrl(place));
-  }
-
-  addPerson(place: Place, username: string): Observable<void> {
-    return this.http.put<void>(`${this.peopleUrl(place)}/${encodeURIComponent(username)}`, null);
-  }
-
-  removePerson(place: Place, username: string): Observable<void> {
-    return this.http.delete<void>(`${this.peopleUrl(place)}/${encodeURIComponent(username)}`);
-  }
-
-  /** Usernames that contain the typed text (at least two characters). */
-  searchPeople(text: string): Observable<string[]> {
-    return this.http.get<string[]>(`${this.base}/bff/home/manager/people`, { params: { q: text } });
-  }
-
-  private peopleUrl(place: Place): string {
-    const building = `${this.base}/bff/home/manager/buildings/${encodeURIComponent(place.building)}`;
-    return place.room === null ? `${building}/people` : `${building}/rooms/${encodeURIComponent(place.room)}/people`;
   }
 }

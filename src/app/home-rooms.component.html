@@ -1,10 +1,6 @@
 <section class="home-rooms" aria-labelledby="home-rooms-title">
   <h2 id="home-rooms-title">Your rooms</h2>
 
-  @if (session.canManage()) {
-    <p><a class="home-btn home-btn--secondary" routerLink="/building/access" data-testid="home-rooms-manage">Manage who can use each room</a></p>
-  }
-
   @if (loading()) {
     <p role="status" data-testid="home-rooms-loading">Loading your rooms…</p>
   } @else if (error(); as message) {
