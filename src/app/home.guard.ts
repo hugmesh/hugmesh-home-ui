@@ -14,3 +14,10 @@ export const homeGuard: CanActivateFn = () => {
   const router = inject(Router);
   return session.canUseHome() ? true : router.parseUrl(HOME_FORBIDDEN);
 };
+
+/** The UI half of /bff/home/manager/**: a building manager, or admin or superadmin. */
+export const manageGuard: CanActivateFn = () => {
+  const session = inject(SessionService);
+  const router = inject(Router);
+  return session.canManage() ? true : router.parseUrl(HOME_FORBIDDEN);
+};

@@ -1,13 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { HomeRoomsComponent, roomLabel } from './home-rooms.component';
 import { HomeMe, HomeService } from './home.service';
+import { SessionService } from './session.service';
 
 describe('HomeRoomsComponent', () => {
-  async function setup(me$: unknown): Promise<HTMLElement> {
+  async function setup(me$: unknown, canManage = false): Promise<HTMLElement> {
     await TestBed.configureTestingModule({
       imports: [HomeRoomsComponent],
-      providers: [{ provide: HomeService, useValue: { me: () => me$ } }],
+      providers: [
+        provideRouter([]),
+        { provide: HomeService, useValue: { me: () => me$ } },
+        { provide: SessionService, useValue: { canManage: () => canManage } },
+      ],
     }).compileComponents();
     const fixture: ComponentFixture<HomeRoomsComponent> = TestBed.createComponent(HomeRoomsComponent);
     fixture.detectChanges();
@@ -21,6 +27,13 @@ describe('HomeRoomsComponent', () => {
     const el = await setup(of(me));
     expect(q(el, 'home-rooms-buildings')!.textContent).toContain('annex');
     expect(q(el, 'home-rooms-list')!.textContent).toContain('main house / living room');
+  });
+
+  it('links to the access page only for those who may manage', async () => {
+    const me: HomeMe = { roles: [], allRooms: false, buildings: [], rooms: [] };
+    expect(q(await setup(of(me)), 'home-rooms-manage')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(q(await setup(of(me), true), 'home-rooms-manage')!.getAttribute('href')).toBe('/home/access');
   });
 
   it('says so when a person can use every room', async () => {
