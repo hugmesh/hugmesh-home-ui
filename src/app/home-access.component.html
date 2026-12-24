@@ -1,0 +1,103 @@
+<section class="home-access" aria-labelledby="home-access-title">
+  <p><a routerLink="/building">Back to your rooms</a></p>
+  <h2 id="home-access-title">Who can use each room</h2>
+
+  @if (loading()) {
+    <p role="status" data-testid="access-loading">Loading buildings…</p>
+  } @else if (loadError(); as message) {
+    <p role="alert" class="home-error" data-testid="access-load-error">{{ message }}</p>
+  } @else if (nothingToManage()) {
+    <p data-testid="access-none">
+      There is no building for you to manage yet. An administrator gives you a building, and its rooms come from Home Assistant.
+    </p>
+  } @else if (managed(); as m) {
+    <div class="home-access__columns">
+      <nav aria-label="Buildings and rooms" class="home-access__places">
+        @for (b of m.buildings; track b.slug) {
+          <h3 class="home-access__building">{{ label(b.slug) }}</h3>
+          <ul>
+            @if (m.canGrantBuilding) {
+              <li>
+                <button type="button" class="home-access__place" [attr.aria-current]="isChosen(b.slug, null) ? 'true' : null"
+                        [attr.aria-label]="'Whole building, ' + label(b.slug)"
+                        (click)="choose(b.slug, null)" [attr.data-testid]="'place-' + b.slug">Whole building</button>
+              </li>
+            }
+            @for (r of b.rooms; track r.id) {
+              <li>
+                <button type="button" class="home-access__place" [attr.aria-current]="isChosen(b.slug, r.slug) ? 'true' : null"
+                        [attr.aria-label]="r.name + ', ' + label(b.slug)"
+                        (click)="choose(b.slug, r.slug)" [attr.data-testid]="'place-' + b.slug + '-' + r.slug">
+                  {{ r.name }} @if (r.floor) { <span class="home-muted">{{ r.floor }}</span> }
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        @if (m.unplaced.length > 0) {
+          <h3>In no building yet</h3>
+          <p class="home-muted" data-testid="access-unplaced">
+            {{ unplacedNames() }}.
+            Give the area a label such as <code>building_main_house</code> in Home Assistant, then people can be added here.
+          </p>
+        }
+      </nav>
+
+      <div class="home-panel" #panel>
+        @if (!place()) {
+          <p class="home-muted" data-testid="access-choose">Choose a room to see who can use it.</p>
+        } @else {
+          <h3 data-testid="access-place">People who can use {{ placeName() }}</h3>
+
+          @if (peopleError(); as message) {
+            <p role="alert" class="home-error" data-testid="access-people-error">{{ message }}</p>
+          } @else if (people(); as list) {
+            @if (list.length === 0) {
+              <p data-testid="access-empty">Nobody has been added yet. Administrators can always use every room.</p>
+            } @else {
+              <ul class="home-access__list" data-testid="access-people">
+                @for (p of list; track p.username) {
+                  <li [attr.data-testid]="'person-' + p.username">
+                    <div>
+                      <strong>{{ p.displayName }}</strong>
+                      @if (p.displayName !== p.username) { <span class="home-muted">{{ p.username }}</span> }
+                      @if (p.wholeBuilding && place()?.room !== null) {
+                        <div class="home-muted">Has the whole building</div>
+                      }
+                      @if (!p.homeRole) {
+                        <div class="home-warning">Cannot open this app yet: an administrator still has to give them the Home role.</div>
+                      }
+                    </div>
+                    @if (canRemove(p)) {
+                      <button type="button" class="home-btn home-btn--danger" [disabled]="busy()"
+                              [attr.aria-label]="'Remove ' + p.displayName + ' from ' + placeName()" (click)="remove(p)">Remove</button>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <p role="status">Loading people…</p>
+          }
+
+          <form class="home-access__add" (submit)="$event.preventDefault(); add()">
+            <div class="home-field">
+              <label for="access-username">Add someone by username</label>
+              <input id="access-username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100"
+                     list="access-suggestions" aria-describedby="access-username-help"
+                     [value]="username()" (input)="type($any($event.target).value)" data-testid="access-username" />
+              <datalist id="access-suggestions">
+                @for (name of suggestions(); track name) { <option [value]="name"></option> }
+              </datalist>
+              <span id="access-username-help" class="home-field__help">Type two letters for suggestions. A change counts at once, with no new sign-in.</span>
+            </div>
+            <button type="submit" class="home-btn" [disabled]="busy() || !username().trim()" data-testid="access-add">Add</button>
+          </form>
+
+          <p role="status" class="home-success" data-testid="access-done">{{ done() }}</p>
+          <p role="alert" class="home-error" data-testid="access-failed">{{ failed() }}</p>
+        }
+      </div>
+    </div>
+  }
+</section>

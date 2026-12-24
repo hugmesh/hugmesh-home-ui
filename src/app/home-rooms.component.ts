@@ -1,5 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HomeMe, HomeService } from './home.service';
+import { SessionService } from './session.service';
 
 /** "building/room" to a readable label: "main-house / kitchen". */
 export function roomLabel(room: string): string {
@@ -11,11 +13,13 @@ export function roomLabel(room: string): string {
 @Component({
   selector: 'hug-home-rooms',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './home-rooms.component.html',
   styleUrl: './home-rooms.component.scss',
 })
 export class HomeRoomsComponent implements OnInit {
   private readonly home = inject(HomeService);
+  readonly session = inject(SessionService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);

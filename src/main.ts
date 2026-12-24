@@ -4,7 +4,7 @@
  * `initFederation()` registers this remote with the native-federation runtime
  * so the host can resolve `loadRemoteModule('home', './Home')` at
  * runtime. Once federation wiring is complete, `./bootstrap` bootstraps the
- * standalone Angular dev-shell (AppComponent + HOME_ROUTES under /home).
+ * standalone Angular dev-shell (AppComponent + HOME_ROUTES under /building).
  * In production the hugmesh.net host federates `./Home`
  * (HOME_ROUTES) directly without bootstrapping the shell.
  *
