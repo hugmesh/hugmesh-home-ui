@@ -4,7 +4,7 @@ import { RouterOutlet } from '@angular/router';
 /**
  * Standalone dev shell for the Home remote. Only used when this remote is run
  * on its own (`ng serve home`); in production the hugmesh.net host
- * federates `./Home` (HOME_ROUTES) directly and mounts them at /building —
+ * federates `./Home` (HOME_ROUTES) directly and mounts them at /home —
  * this shell is not loaded.
  */
 @Component({
