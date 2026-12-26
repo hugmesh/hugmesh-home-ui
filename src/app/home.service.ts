@@ -29,7 +29,43 @@ export interface HomeRoom {
   slug: string;
   /** The building's slug, or null for a room that is in no building yet. */
   building: string | null;
+  /** Home Assistant's floor id, or null. */
   floor: string | null;
+  /** The floor's name as Home Assistant shows it, or null when the room is on no floor. */
+  floorName?: string | null;
+}
+
+/** A floor of a building and its rooms. `id` and `name` are null for rooms on no floor. */
+export interface HomeFloor {
+  id: string | null;
+  name: string | null;
+  rooms: HomeRoom[];
+}
+
+/** A building with its postal address and its rooms floor by floor. */
+export interface HomeBuilding {
+  slug: string;
+  /** Its name, or its slug while nobody has named it. */
+  name: string;
+  /** The postal address as typed (lines kept), or null. */
+  address: string | null;
+  /** False while Home Assistant has rooms for it but nobody has named it here. */
+  described: boolean;
+  floors: HomeFloor[];
+}
+
+/** GET /bff/home/buildings: the buildings a person may use, and rooms in no building yet. */
+export interface HomePlaces {
+  buildings: HomeBuilding[];
+  /** Rooms in no building yet (administrators only: no group can give them to anyone else). */
+  unassigned: HomeRoom[];
+}
+
+/** A building's name and postal address, as the BFF stores them. */
+export interface BuildingDetails {
+  slug: string;
+  name: string;
+  address: string | null;
 }
 
 /** GET /bff/home/manager/buildings: what the signed-in person may manage. */
@@ -64,6 +100,21 @@ export class HomeService {
 
   me(): Observable<HomeMe> {
     return this.http.get<HomeMe>(`${this.base}/bff/home/me`);
+  }
+
+  places(): Observable<HomePlaces> {
+    return this.http.get<HomePlaces>(`${this.base}/bff/home/buildings`);
+  }
+
+  /** Names a building and gives its address; saving again changes them. */
+  saveBuilding(slug: string, name: string, address: string | null): Observable<BuildingDetails> {
+    return this.http.put<BuildingDetails>(`${this.base}/bff/home/manager/buildings/${encodeURIComponent(slug)}`,
+      { name, address });
+  }
+
+  /** Forgets a building's name and address (administrators). Its rooms and people stay. */
+  removeBuilding(slug: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/bff/home/admin/buildings/${encodeURIComponent(slug)}`);
   }
 
   managed(): Observable<ManagedHome> {

@@ -28,7 +28,7 @@
                 <button type="button" class="home-access__place" [attr.aria-current]="isChosen(b.slug, r.slug) ? 'true' : null"
                         [attr.aria-label]="r.name + ', ' + label(b.slug)"
                         (click)="choose(b.slug, r.slug)" [attr.data-testid]="'place-' + b.slug + '-' + r.slug">
-                  {{ r.name }} @if (r.floor) { <span class="home-muted">{{ r.floor }}</span> }
+                  {{ r.name }} @if (r.floor) { <span class="home-muted">{{ r.floorName ?? r.floor }}</span> }
                 </button>
               </li>
             }

@@ -50,4 +50,19 @@ describe('HomeService', () => {
     service.searchPeople('b&o').subscribe();
     http.expectOne((r) => r.url === '/bff/home/manager/people' && r.params.get('q') === 'b&o').flush([]);
   });
+
+  it('reads the buildings and saves or removes one, encoded', () => {
+    const service = setup();
+    service.places().subscribe();
+    http.expectOne('/bff/home/buildings').flush({ buildings: [], unassigned: [] });
+    service.saveBuilding('main-house', 'Main house', '1 Elm Street').subscribe();
+    const put = http.expectOne('/bff/home/manager/buildings/main-house');
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({ name: 'Main house', address: '1 Elm Street' });
+    put.flush({ slug: 'main-house', name: 'Main house', address: '1 Elm Street' });
+    service.removeBuilding('a/b').subscribe();
+    const del = http.expectOne('/bff/home/admin/buildings/a%2Fb');
+    expect(del.request.method).toBe('DELETE');
+    del.flush(null);
+  });
 });

@@ -2,37 +2,67 @@
   <h2 id="home-rooms-title">Your rooms</h2>
 
   @if (session.canManage()) {
-    <p><a class="home-btn home-btn--secondary" routerLink="/building/access" data-testid="home-rooms-manage">Manage who can use each room</a></p>
+    <p class="home-rooms__links">
+      <a class="home-btn home-btn--secondary" routerLink="/building/access" data-testid="home-rooms-manage">Manage who can use each room</a>
+      <a class="home-btn home-btn--secondary" routerLink="/building/buildings" data-testid="home-rooms-buildings-edit">Buildings and addresses</a>
+    </p>
   }
 
   @if (loading()) {
     <p role="status" data-testid="home-rooms-loading">Loading your rooms…</p>
   } @else if (error(); as message) {
     <p role="alert" data-testid="home-rooms-error">{{ message }}</p>
-  } @else if (me(); as m) {
-    @if (m.allRooms) {
+  } @else if (places(); as p) {
+    @if (me()?.allRooms) {
       <p data-testid="home-rooms-all">You can use every room in this domain.</p>
-    } @else if (m.buildings.length === 0 && m.rooms.length === 0) {
-      <p data-testid="home-rooms-none">
-        You haven't been given any rooms yet. Ask someone who manages your building to add you to a room.
-      </p>
-    } @else {
-      @if (m.buildings.length > 0) {
-        <h3>Whole buildings</h3>
-        <ul data-testid="home-rooms-buildings">
-          @for (b of m.buildings; track b) {
-            <li>{{ label(b) }}</li>
+    }
+    @if (p.buildings.length === 0 && p.unassigned.length === 0) {
+      @if (me()?.allRooms) {
+        <p data-testid="home-rooms-empty">
+          Home Assistant has no rooms yet. Add areas in Home Assistant, then give each one a label such as <code>building_main_house</code>.
+        </p>
+      } @else {
+        <p data-testid="home-rooms-none">
+          You haven't been given any rooms yet. Ask someone who manages your building to add you to a room.
+        </p>
+      }
+    }
+
+    @for (b of p.buildings; track b.slug) {
+      <article class="home-rooms__building" [attr.aria-labelledby]="'building-' + b.slug" [attr.data-testid]="'building-' + b.slug">
+        <h3 [id]="'building-' + b.slug">{{ b.described ? b.name : label(b.slug) }}</h3>
+        @if (b.address) {
+          <address class="home-rooms__address" data-testid="building-address">{{ b.address }}</address>
+        }
+        @if (b.floors.length === 0) {
+          <p class="home-muted">No rooms in Home Assistant are labelled for this building yet.</p>
+        }
+        @for (f of b.floors; track f.id) {
+          @if (f.id !== null || b.floors.length > 1) {
+            <h4 class="home-rooms__floor">{{ f.id === null ? 'Not on a floor' : (f.name ?? f.id) }}</h4>
+          }
+          <ul [attr.data-testid]="'floor-' + b.slug + '-' + (f.id ?? 'none')">
+            @for (r of f.rooms; track r.id) {
+              <li>{{ r.name }}</li>
+            }
+          </ul>
+        }
+      </article>
+    }
+
+    @if (p.unassigned.length > 0) {
+      <article class="home-rooms__building" aria-labelledby="building-unassigned" data-testid="building-unassigned">
+        <h3 id="building-unassigned">Unassigned</h3>
+        <p class="home-muted">
+          These rooms are in no building, so nobody can be given them yet. In Home Assistant, give each one label such as
+          <code>building_main_house</code>.
+        </p>
+        <ul>
+          @for (r of p.unassigned; track r.id) {
+            <li>{{ r.name }} @if (r.floor) { <span class="home-muted">{{ r.floorName ?? r.floor }}</span> }</li>
           }
         </ul>
-      }
-      @if (m.rooms.length > 0) {
-        <h3>Single rooms</h3>
-        <ul data-testid="home-rooms-list">
-          @for (r of m.rooms; track r) {
-            <li>{{ label(r) }}</li>
-          }
-        </ul>
-      }
+      </article>
     }
   }
 </section>

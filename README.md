@@ -10,7 +10,8 @@ browser or wall terminal -> host shell -> /building (this remote) -> /bff/home/*
 
 ## What it shows
 
-- **Your rooms** (`/building`): the buildings and rooms the signed-in person was given, read from `GET /bff/home/me`. Admins and superadmins see every room of the domain.
+- **Your rooms** (`/building`): the buildings the signed-in person may use, each with its postal address and its rooms floor by floor (the floors come from Home Assistant), read from `GET /bff/home/buildings`. Admins and superadmins see every building of the domain, and the rooms that are in no building yet under **Unassigned**.
+- **Buildings and addresses** (`/building/buildings`, for building managers and administrators): a manager names the buildings they look after and gives their postal address. An administrator does that for any building, adds one before its rooms are labelled in Home Assistant, and removes one (its rooms and people stay).
 - **Who can use each room** (`/building/access`, for building managers and administrators): pick a room, see who can use it, add someone by username or take them out. A manager sees the buildings they look after and gives out single rooms; an administrator sees every building and can also give out a whole one. A change counts at once. Someone who has no role that opens this app yet is marked, because the room does nothing for them until an administrator gives them one.
 - **No access** (`/building/forbidden`): a plain screen that says which role to ask for, instead of a bare error.
 
@@ -45,4 +46,4 @@ The remote's name (`home`) and its exposed module (`./Home`) are what the host's
 
 ## Status
 
-The rooms page, the room access page, the role flags and the guards. The federation module row and the gateway routes are added in `hugmesh-generator` and `hugmesh-federation-api`.
+The rooms page with buildings, floors and addresses, the buildings page, the room access page, the role flags and the guards. The federation module row and the gateway routes are added in `hugmesh-generator` and `hugmesh-federation-api`.

@@ -5,6 +5,30 @@
   max-width: 48rem;
 
   h2 { margin-top: 0; }
-  ul { padding-inline-start: 1.25rem; }
-  li { padding-block: 0.15rem; text-transform: capitalize; }
+  ul { padding-inline-start: 1.25rem; margin-block: 0.25rem 0.75rem; }
+  li { padding-block: 0.15rem; }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  &__building {
+    margin-block: 1.5rem;
+
+    h3 { margin-block: 0 0.25rem; }
+  }
+
+  &__address {
+    font-style: normal;
+    white-space: pre-line;
+    color: var(--home-text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  &__floor {
+    margin-block: 0.75rem 0;
+    font-size: 1rem;
+  }
 }
