@@ -70,11 +70,12 @@ export class HomeBuildingsComponent implements OnInit {
   save(slug: string): void {
     const d = this.draft(slug);
     const name = d.name.trim();
-    if (!name) return;
+    if (!name || this.busy()) return;
     this.run(this.home.saveBuilding(slug, name, d.address.trim() || null), `${name} is saved.`);
   }
 
   remove(b: HomeBuilding): void {
+    if (this.busy()) return;
     this.run(this.home.removeBuilding(b.slug),
       `The name and address of ${b.name} are removed. Its rooms and the people in them are unchanged.`);
   }
@@ -92,7 +93,7 @@ export class HomeBuildingsComponent implements OnInit {
   add(): void {
     const name = this.newName().trim();
     const slug = this.newSlug().trim();
-    if (!name || !slug) return;
+    if (!name || !slug || this.busy()) return;
     this.run(this.home.saveBuilding(slug, name, this.newAddress().trim() || null), `${name} is added.`, () => {
       this.newName.set('');
       this.newSlug.set('');
@@ -101,8 +102,8 @@ export class HomeBuildingsComponent implements OnInit {
     });
   }
 
+  /** One change at a time: every caller checks busy() before it asks the service. */
   private run(call: Observable<unknown>, message: string, then: () => void = () => {}): void {
-    if (this.busy()) return;
     this.busy.set(true);
     this.done.set(null);
     this.failed.set(null);
