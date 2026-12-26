@@ -1,0 +1,83 @@
+<section class="home-buildings" aria-labelledby="home-buildings-title">
+  <p><a routerLink="/building">Back to your rooms</a></p>
+  <h2 id="home-buildings-title">Buildings and addresses</h2>
+  <p class="home-muted">
+    Rooms and floors come from Home Assistant. A room is in the building named by its label, such as
+    <code>building_main_house</code> for the building <code>main-house</code>.
+  </p>
+
+  @if (loading()) {
+    <p role="status" data-testid="buildings-loading">Loading buildings…</p>
+  } @else if (loadError(); as message) {
+    <p role="alert" class="home-error" data-testid="buildings-load-error">{{ message }}</p>
+  } @else {
+    @if (editable().length === 0 && !admin()) {
+      <p data-testid="buildings-none">There is no building for you to look after yet. An administrator gives you a building.</p>
+    }
+
+    @for (b of editable(); track b.slug) {
+      <form class="home-panel home-buildings__item" (submit)="$event.preventDefault(); save(b.slug)"
+            [attr.aria-labelledby]="'edit-' + b.slug" [attr.data-testid]="'edit-' + b.slug">
+        <h3 [id]="'edit-' + b.slug">
+          {{ b.described ? b.name : label(b.slug) }}
+          <span class="home-muted">{{ b.slug }}</span>
+        </h3>
+        @if (!b.described) {
+          <p class="home-warning">This building has rooms in Home Assistant but no name or address yet.</p>
+        }
+        <div class="home-field">
+          <label [for]="'name-' + b.slug">Name</label>
+          <input [id]="'name-' + b.slug" type="text" maxlength="255" required
+                 [value]="draft(b.slug).name" (input)="edit(b.slug, 'name', $any($event.target).value)"
+                 [attr.data-testid]="'name-' + b.slug" />
+        </div>
+        <div class="home-field">
+          <label [for]="'address-' + b.slug">Postal address</label>
+          <textarea [id]="'address-' + b.slug" rows="3" maxlength="1024" autocomplete="street-address"
+                    [value]="draft(b.slug).address" (input)="edit(b.slug, 'address', $any($event.target).value)"
+                    [attr.data-testid]="'address-' + b.slug"></textarea>
+        </div>
+        <div class="home-buildings__actions">
+          <button type="submit" class="home-btn" [disabled]="busy() || !draft(b.slug).name.trim()"
+                  [attr.data-testid]="'save-' + b.slug">Save</button>
+          @if (admin() && b.described) {
+            <button type="button" class="home-btn home-btn--danger" [disabled]="busy()"
+                    [attr.aria-label]="'Remove the name and address of ' + b.name" (click)="remove(b)"
+                    [attr.data-testid]="'remove-' + b.slug">Remove</button>
+          }
+        </div>
+      </form>
+    }
+
+    @if (admin()) {
+      <form class="home-panel home-buildings__item" (submit)="$event.preventDefault(); add()"
+            aria-labelledby="add-building-title" data-testid="add-building">
+        <h3 id="add-building-title">Add a building</h3>
+        <div class="home-field">
+          <label for="new-name">Name</label>
+          <input id="new-name" type="text" maxlength="255" [value]="newName()"
+                 (input)="typeNewName($any($event.target).value)" data-testid="new-name" />
+        </div>
+        <div class="home-field">
+          <label for="new-slug">Short name</label>
+          <input id="new-slug" type="text" maxlength="63" autocapitalize="none" spellcheck="false"
+                 aria-describedby="new-slug-help" [value]="newSlug()"
+                 (input)="typeNewSlug($any($event.target).value)" data-testid="new-slug" />
+          <span id="new-slug-help" class="home-field__help">
+            Lowercase letters, digits and hyphens. Label its rooms <code>{{ newLabel() }}</code> in Home Assistant.
+          </span>
+        </div>
+        <div class="home-field">
+          <label for="new-address">Postal address</label>
+          <textarea id="new-address" rows="3" maxlength="1024" autocomplete="street-address" [value]="newAddress()"
+                    (input)="newAddress.set($any($event.target).value)" data-testid="new-address"></textarea>
+        </div>
+        <button type="submit" class="home-btn" [disabled]="busy() || !newName().trim() || !newSlug().trim()"
+                data-testid="add">Add</button>
+      </form>
+    }
+
+    <p role="status" class="home-success" data-testid="buildings-done">{{ done() }}</p>
+    <p role="alert" class="home-error" data-testid="buildings-failed">{{ failed() }}</p>
+  }
+</section>
