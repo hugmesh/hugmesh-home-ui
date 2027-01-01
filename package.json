@@ -1,6 +1,6 @@
 {
   "name": "@hugmesh/home",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Home and building management UI: a native-federation remote (exposes ./Home at remoteEntry.json on :8080) showing a person their rooms, with the building app to follow.",
   "license": "MIT",
   "private": true,
