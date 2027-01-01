@@ -12,8 +12,7 @@
 # to hugmesh-frontend. Consumes same-origin /bff/home/** (the
 # hugmesh-home-bff-api stream self-service + broadcast grant/timeout/ban
 # overlay). Angular CLI 22 requires Node >= 24.15.
-# The build output is the same for every CPU, so it is built once, on the build machine.
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
